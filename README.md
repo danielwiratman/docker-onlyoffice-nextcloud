@@ -38,7 +38,7 @@ The feature requests should be submitted to the repo [https://github.com/ONLYOFF
 
     **Please note**: you might need to wait a couple of minutes when all the containers are up and running after the above command.
 
-4. Copy `nextcloud.conf` into your host Nginx `sites-available` directory, adjust `server_name`, `root`, and certificate paths, and enable it (for example, `ln -s /etc/nginx/sites-available/nextcloud.conf /etc/nginx/sites-enabled/`). Reload Nginx when you finish.
+4. Copy `nextcloud.conf` into your host Nginx `sites-available` directory, adjust `server_name` and the document root, and enable it (for example, `ln -s /etc/nginx/sites-available/nextcloud.conf /etc/nginx/sites-enabled/`). The template listens only on port 80 because Cloudflare terminates TLS and forwards traffic; make sure Cloudflare sends the `X-Forwarded-Proto` header and reload Nginx when you finish.
 
 5. Now launch the browser and enter the webserver address. The Nextcloud wizard webpage will be opened. Enter all the necessary data to complete the wizard (select “PostgreSQL” and supply the credentials you configured in `.env`).
 
