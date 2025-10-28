@@ -8,6 +8,8 @@ The feature requests should be submitted to the repo [https://github.com/ONLYOFF
 
 * The latest version of Docker (can be downloaded here: [https://docs.docker.com/engine/installation/](https://docs.docker.com/engine/installation/))
 * Docker compose (can be downloaded here: [https://docs.docker.com/compose/install/](https://docs.docker.com/compose/install/))
+* An external PostgreSQL instance reachable from the Docker host
+* A locally managed Nginx installation (outside Docker) with permission to read the repository files
 
 
 ## Installation
@@ -18,8 +20,15 @@ The feature requests should be submitted to the repo [https://github.com/ONLYOFF
     git clone https://github.com/ONLYOFFICE/docker-onlyoffice-nextcloud
     cd docker-onlyoffice-nextcloud
     ```
+2. Prepare configuration files and directories:
+    * Copy `.env.example` to `.env` and update the database hostname, name, user, password, and desired JWT secret values.
+    * Create a directory that will hold the Nextcloud application files on the host (required so host Nginx can serve static assets):
 
-2. Run Docker Compose:
+      ```
+      mkdir -p nextcloud_app
+      ```
+
+3. Run Docker Compose:
 
     **Please note**: the action must be performed with **root** rights.
 
@@ -29,14 +38,22 @@ The feature requests should be submitted to the repo [https://github.com/ONLYOFF
 
     **Please note**: you might need to wait a couple of minutes when all the containers are up and running after the above command.
 
-3. Now launch the browser and enter the webserver address. The Nextcloud wizard webpage will be opened. Enter all the necessary data to complete the wizard.
+4. Copy `nextcloud.conf` into your host Nginx `sites-available` directory, adjust `server_name`, `root`, and certificate paths, and enable it (for example, `ln -s /etc/nginx/sites-available/nextcloud.conf /etc/nginx/sites-enabled/`). Reload Nginx when you finish.
 
-4. Go to the project folder and run the `set_configuration.sh` script:
+5. Now launch the browser and enter the webserver address. The Nextcloud wizard webpage will be opened. Enter all the necessary data to complete the wizard (select “PostgreSQL” and supply the credentials you configured in `.env`).
+
+6. Go to the project folder and run the `set_configuration.sh` script. Pass your public base URL (and optionally a JWT secret if it differs from `.env`):
 
     **Please note**: the action must be performed with **root** rights.
 
     ```
-    bash set_configuration.sh
+    bash set_configuration.sh https://cloud.example.com
+    ```
+    
+    If you've updated `ONLYOFFICE_JWT_SECRET` in `.env`, either export the same variable in your shell before running the script or pass it as the second argument, for example:
+
+    ```
+    bash set_configuration.sh https://cloud.example.com my-super-secret
     ```
 
 **Please note**: The default JWT (secret key) is enabled in ONLYOFFICE Document Server. It is recommended to specify your own secret key in the Nextcloud administrative configuration and [ONLYOFFICE Docs](https://helpcenter.onlyoffice.com/installation/docs-configure-jwt.aspx).

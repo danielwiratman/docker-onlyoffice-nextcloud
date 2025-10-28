@@ -3,35 +3,28 @@ services:
     container_name: app-server
     image: nextcloud:fpm
     restart: always
-    expose:
-      - '80'
-      - '9000'
+    environment:
+      - POSTGRES_HOST=${NEXTCLOUD_DB_HOST}
+      - POSTGRES_DB=${NEXTCLOUD_DB_NAME}
+      - POSTGRES_USER=${NEXTCLOUD_DB_USER}
+      - POSTGRES_PASSWORD=${NEXTCLOUD_DB_PASSWORD}
+    ports:
+      - 127.0.0.1:9000:9000
     volumes:
-      - app_data:/var/www/html
+      - ./nextcloud_app:/var/www/html
+
   onlyoffice-document-server:
     container_name: onlyoffice-document-server
     image: onlyoffice/documentserver:latest
     restart: always
     environment:
-      - JWT_SECRET=secret
-    expose:
-      - '80'
-      - '443'
+      - JWT_SECRET=${ONLYOFFICE_JWT_SECRET:-secret}
+    ports:
+      - 127.0.0.1:8080:80
     volumes:
       - document_data:/var/www/onlyoffice/Data
       - document_log:/var/log/onlyoffice
-  nginx:
-    container_name: nginx-server
-    image: nginx
-    restart: always
-    ports:
-      - 80:80
-      - 443:443
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf
-      - app_data:/var/www/html
+
 volumes:
   document_data:
   document_log:
-  app_data:
-  mysql_data:
